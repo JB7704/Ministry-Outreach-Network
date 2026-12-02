@@ -101,17 +101,13 @@ class DistrictChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: AppColors.white,
-        border: Border.all(color: AppColors.brandRed.withAlpha(130)),
+        border: Border.all(color: AppColors.inkMuted),
         borderRadius: BorderRadius.circular(1000),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.place_rounded,
-            size: 15,
-            color: AppColors.brandRed.withAlpha(130),
-          ),
+          Icon(Icons.place_rounded, size: 15, color: AppColors.inkMuted),
           const SizedBox(width: 10),
           Text(
             districtLabel(district),

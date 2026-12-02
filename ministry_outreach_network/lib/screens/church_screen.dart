@@ -13,7 +13,7 @@ class ChurchScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final List<String> tags = church.tags
-        .where((String t) => t.trim().isNotEmpty)
+        .where((String t) => t.isNotEmpty)
         .toList();
 
     return Scaffold(
@@ -96,7 +96,7 @@ class ChurchScreen extends StatelessWidget {
                               title: 'Worship Information',
                               icon: Icons.schedule_rounded,
                               child: Text(
-                                church.worshiptime.trim().isEmpty
+                                church.worshiptime.isEmpty
                                     ? 'Worship time not listed'
                                     : church.worshiptime,
                                 style: theme.textTheme.bodyLarge,

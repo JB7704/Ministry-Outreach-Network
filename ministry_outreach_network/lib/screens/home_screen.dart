@@ -170,7 +170,7 @@ class HomeScreenWidget extends State<HomeScreen> {
       constraints: const BoxConstraints(minHeight: 56),
       viewHintText: 'Search churches, towns or tags',
       suggestionsBuilder: (BuildContext context, SearchController controller) {
-        final String q = controller.text.trim();
+        final String q = controller.text;
         final List<GetChurchesChurches> results = q.isEmpty
             ? widget.churchArray
             : widget.churchArray
