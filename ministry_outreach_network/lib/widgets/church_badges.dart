@@ -35,7 +35,17 @@ enum Need {
 String districtLabel(EnumValue<District> district) {
   final String raw = district.stringValue;
 
-  return raw.replaceAllMapped(RegExp(r'(?<=[a-z])(?=[A-Z])'), (_) => ' ');
+  String line = "";
+
+  for (int i = 0; i < raw.length; i++) {
+    if (raw[i].toUpperCase() == raw[i]) {
+      line += " ${raw[i].toUpperCase()}";
+    } else {
+      line += raw[i];
+    }
+  }
+
+  return line;
 }
 
 class MinistryChip extends StatelessWidget {
@@ -101,14 +111,13 @@ class DistrictChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: AppColors.white,
-        border: Border.all(color: AppColors.inkMuted),
+        border: Border.all(color: AppColors.ink, width: 1.4),
         borderRadius: BorderRadius.circular(1000),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.place_rounded, size: 15, color: AppColors.inkMuted),
-          const SizedBox(width: 10),
+          Icon(Icons.place_rounded, size: 15, color: AppColors.ink),
           Text(
             districtLabel(district),
             style: Theme.of(context).textTheme.labelMedium,
