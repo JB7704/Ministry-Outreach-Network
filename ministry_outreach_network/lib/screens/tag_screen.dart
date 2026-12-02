@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
-enum MinistryFilter { Hunger, Literacy, Stability, Health}
+import 'package:ministry_outreach_network/theme/app_theme.dart';
+import 'package:ministry_outreach_network/widgets/church_badges.dart';
 
 class TagScreen extends StatelessWidget {
   const TagScreen({super.key});
@@ -10,12 +10,13 @@ class TagScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.close_rounded),
+          tooltip: 'Close',
           onPressed: () {
             Navigator.pop(context);
-          }
+          },
         ),
-        title: const Text('FilterChip Sample'),
+        title: const Text('Filter by Criteria'),
       ),
       body: const FilterChipExample(),
     );
@@ -26,62 +27,163 @@ class FilterChipExample extends StatefulWidget {
   const FilterChipExample({super.key});
 
   @override
-  State<FilterChipExample> createState() => _FilterChipExampleState();
+  State<FilterChipExample> createState() => FilterChipExampleState();
 }
 
-class _FilterChipExampleState extends State<FilterChipExample> {
-  Set<MinistryFilter> filters = <MinistryFilter>{};
+class FilterChipExampleState extends State<FilterChipExample> {
+  Set<Need> filters = {};
+  double _currentValue = 0.0;
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    final ThemeData theme = Theme.of(context);
+    final TextTheme textTheme = theme.textTheme;
+    final ColorScheme scheme = theme.colorScheme;
 
-    double _currentValue = 0.0;
-    return Center(
-      child: Column(
-        mainAxisAlignment: .center,
-        children: <Widget>[
-          Text('Choose a ministry', style: textTheme.labelLarge),
-          const SizedBox(height: 5.0),
-          Wrap(
-            spacing: 5.0,
-            children: MinistryFilter.values.map((MinistryFilter ministry) {
-              return FilterChip(
-                label: Text(ministry.name),
-                selected: filters.contains(ministry),
-                onSelected: (bool selected) {
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+            children: [
+              Text('Choose a ministry', style: textTheme.titleMedium),
+              const SizedBox(height: 10),
+              Text(
+                'Show churches that serve these needs.',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 15),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: Need.values.map((Need need) {
+                  final bool selected = filters.contains(need);
+                  return FilterChip(
+                    avatar: selected
+                        ? null
+                        : Icon(
+                            need.icon,
+                            color: AppColors.brandGreen,
+                            size: 20,
+                          ),
+                    label: Text(need.label),
+                    selected: selected,
+                    selectedColor: AppColors.brandGreen.withValues(alpha: 0.2),
+                    checkmarkColor: AppColors.brandGreen,
+                    side: BorderSide(
+                      color: selected
+                          ? AppColors.brandGreen
+                          : scheme.outlineVariant,
+                    ),
+                    onSelected: (bool selected) {
+                      setState(() {
+                        if (selected) {
+                          filters.add(need);
+                        } else {
+                          filters.remove(need);
+                        }
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 15),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: Text(
+                  filters.isEmpty
+                      ? 'No ministries selected'
+                      : 'Looking for: ${filters.map((Need m) => m.label).join(', ')}',
+                  key: ValueKey(filters.length),
+                  style: textTheme.labelLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Divider(),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Distance', style: textTheme.titleMedium),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      _currentValue == 0
+                          ? 'Any distance'
+                          : '${_currentValue.round()} mi',
+                      style: textTheme.labelLarge?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Slider(
+                value: _currentValue,
+                min: 0.0,
+                max: 315.0,
+                divisions: 315,
+                label: '${_currentValue.round()} mi',
+                onChanged: (double newValue) {
                   setState(() {
-                    if (selected) {
-                      filters.add(ministry);
-                    } else {
-                      filters.remove(ministry);
-                    }
+                    _currentValue = newValue;
                   });
                 },
-              );
-            }).toList(),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('0 mi', style: textTheme.bodySmall),
+                    Text('315 mi', style: textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 10.0),
-          Text(
-            'Looking for: ${filters.map((MinistryFilter m) => m.name).join(', ')}',
-            style: textTheme.labelLarge,
+        ),
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.all(15),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {
+                    setState(() {
+                      filters.clear();
+                      _currentValue = 0.0;
+                    });
+                  },
+                  child: const Text('Reset'),
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Done'),
+                ),
+              ),
+            ],
           ),
-          Slider(value: _currentValue, min: 0.0, max: 315.0, divisions: 315, label: _currentValue.round().toString(), onChanged: (double newValue) {
-            setState(() {
-              _currentValue = newValue;
-              });
-            },
-            ),
-          ElevatedButton(
-            onPressed: () {
-              setState(() {
-                _currentValue = 0.0;
-              });
-            },
-            child: const Text("Set to Your Desired Distance"),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
