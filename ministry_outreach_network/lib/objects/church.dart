@@ -7,7 +7,8 @@ class Church {
   final bool stability;
   final bool health;
   final String worshiptime;
-  final bool livestream;
+  final List<String> tags;
+  final String district;
 
   Church({
     required this.id,
@@ -17,7 +18,8 @@ class Church {
     required this.literacy,
     required this.stability,
     required this.health,
-    required this.livestream,
     required this.worshiptime,
+    required this.tags,
+    required this.district,
   });
 }

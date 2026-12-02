@@ -14,7 +14,6 @@ type Church @table(key: ["id"]) {
   stability: Boolean!
   health: Boolean!
   worshiptime: String!
-  livestream: Boolean!
   tags: [String!]!
-  disctrict: District!
+  district: District!
 }

@@ -1,172 +1,251 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
-import 'package:ministry_outreach_network/widgets/church_widget.dart';
-import 'package:ministry_outreach_network/screens/tag_screen.dart';
-import 'package:ministry_outreach_network/screens/search_screen.dart';
 import 'package:ministry_outreach_network/screens/church_screen.dart';
+import 'package:ministry_outreach_network/screens/tag_screen.dart';
+import 'package:ministry_outreach_network/theme/app_theme.dart';
+import 'package:ministry_outreach_network/widgets/church_badges.dart';
+import 'package:ministry_outreach_network/widgets/church_card.dart';
+import 'package:ministry_outreach_network/widgets/state_views.dart';
 
 class HomeScreen extends StatefulWidget {
   final List<GetChurchesChurches> churchArray;
   const HomeScreen({super.key, required this.churchArray});
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  //final String title;
-
   @override
-  State<HomeScreen> createState() => _HomeScreen();
+  State<HomeScreen> createState() => HomeScreenWidget();
 }
 
-class _HomeScreen extends State<HomeScreen> {
-  List<String> churches = ['United', 'Methodist', 'Arkansas'];
+class HomeScreenWidget extends State<HomeScreen> {
   final SearchController controller = SearchController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  void openChurch(GetChurchesChurches church) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => ChurchScreen(church: church)),
+    );
+  }
+
+  void openFilters() {
+    showDialog(
+      context: context,
+      useSafeArea: true,
+      builder: (context) {
+        final Size screenSize = MediaQuery.sizeOf(context);
+        return Dialog(
+          clipBehavior: Clip.antiAlias,
+          insetPadding: const EdgeInsets.all(15),
+          child: SizedBox(
+            width: math.min(screenSize.width, 500),
+            height: math.min(screenSize.height, 600),
+            child: const TagScreen(),
+          ),
+        );
+      },
+    );
+  }
+
+  bool matches(GetChurchesChurches c, String q) {
+    final String query = q.toLowerCase();
+    return c.name.toLowerCase().contains(query) ||
+        c.address.toLowerCase().contains(query) ||
+        c.tags.any((String t) => t.toLowerCase().contains(query));
+  }
+
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final List<GetChurchesChurches> churches = widget.churchArray;
+
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        centerTitle: true,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        // title: Text(widget.title),
-        title: Image.asset(
-          "assets/images/white_banner.jpeg",
-          width: 256,
-          height: 256,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            centerTitle: true,
+            toolbarHeight: 80,
+            title: Image.asset(
+              'assets/images/white_banner.jpeg',
+              height: 50,
+              fit: BoxFit.contain,
+              semanticLabel: 'United Methodists of Arkansas',
+            ),
+            actions: [
+              IconButton(
+                tooltip: 'Filter by Criteria',
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: openFilters,
+              ),
+              const SizedBox(width: 10),
+            ],
+          ),
+          constrained(buildHeader(context, churches)),
+          if (churches.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: MessageView(
+                icon: Icons.church_outlined,
+                title: 'No churches yet',
+                message: 'Churches added to the network will appear here.',
+              ),
+            )
+          else
+            buildChurchList(churches),
+          SliverToBoxAdapter(child: SizedBox(height: 30)),
+        ],
+      ),
+    );
+  }
+
+  Widget constrained(Widget child) {
+    return SliverToBoxAdapter(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(),
+          child: child,
         ),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
+    );
+  }
+
+  Widget buildHeader(BuildContext context, List<GetChurchesChurches> churches) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme scheme = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Find a ministry partner',
+            style: theme.textTheme.headlineMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Number of Churches: ${churches.length}',
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final Widget search = buildSearch();
+              final Widget filter = FilledButton.icon(
+                onPressed: openFilters,
+                icon: const Icon(Icons.tune_rounded),
+                label: const Text('Filter by Criteria'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 56),
+                  backgroundColor: AppColors.brandGreen,
+                ),
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [search, const SizedBox(height: 10), filter],
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  Widget buildSearch() {
+    return SearchAnchor.bar(
+      searchController: controller,
+      barHintText: 'Search churches, towns or tags',
+      barLeading: const Icon(Icons.search_rounded),
+      constraints: const BoxConstraints(minHeight: 56),
+      viewHintText: 'Search churches, towns or tags',
+      suggestionsBuilder: (BuildContext context, SearchController controller) {
+        final String q = controller.text.trim();
+        final List<GetChurchesChurches> results = q.isEmpty
+            ? widget.churchArray
+            : widget.churchArray
+                  .where((GetChurchesChurches c) => matches(c, q))
+                  .toList();
+        if (results.isEmpty) {
+          return [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              padding: const EdgeInsets.all(24),
               child: Text(
-                'Number of Churches: fill in', //ADD NUMBER OF CHURCHES RETURNED
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                'No churches match "$q"',
+                textAlign: TextAlign.center,
               ),
             ),
-            Row(
-              children: [
-                SearchAnchor(
-                  searchController: controller,
-                  builder: (BuildContext context, SearchController controller) {
-                    return IconButton(
-                      icon: const Icon(Icons.search),
-                      onPressed: () {
-                        controller.openView();
-                      },
-                    );
-                  },
-                  suggestionsBuilder:
-                      (BuildContext context, SearchController controller) {
-                        return List<ListTile>.generate(5, (int index) {
-                          final String item = 'item $index';
-                          return ListTile(
-                            title: Text(item),
-                            onTap: () {
-                              setState(() {
-                                controller.closeView(item);
-                              });
-                            },
-                          );
-                        });
-                      },
-                ),
-                Center(
-                  child: controller.text.isEmpty
-                      ? const Text('No item selected')
-                      : Text('Selected item: ${controller.value.text}'),
-                ),
-                Spacer(),
-                ElevatedButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      useSafeArea: true,
-                      builder: (context) {
-                        TagScreen tagScreen = TagScreen();
+          ];
+        }
 
-                        final screenSize = MediaQuery.of(context).size;
-                        final dialogSize = (
-                          screenSize.width * 0.85,
-                          screenSize.height * 0.85,
-                        );
+        return results.map((GetChurchesChurches church) {
+          return ListTile(
+            leading: const Icon(Icons.church_outlined),
+            title: Text(church.name),
+            subtitle: Text(
+              church.address,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            onTap: () {
+              setState(() {
+                controller.closeView(church.name);
+              });
+              openChurch(church);
+            },
+          );
+        });
+      },
+    );
+  }
 
-                        return Dialog(
-                          // Prevents the background alert container from expanding infinitely
-                          child: SizedBox(
-                            width: screenSize.width,
-                            height: screenSize.height,
-                            child: tagScreen,
-                          ),
-                        );
-                      }
-                    );
-                  },
-                  child: const Text('Filter by Criteria'),
+  Widget buildChurchList(List<GetChurchesChurches> churches) {
+    return SliverLayoutBuilder(
+      builder: (BuildContext context, SliverConstraints constraints) {
+        final double width = constraints.crossAxisExtent;
+        final int columns = width >= 1000 ? 3 : (width >= 640 ? 2 : 1);
+        final int rows = (churches.length / columns).ceil();
+        final double sidePad = (constraints.crossAxisExtent - width) / 2 + 16;
+
+        return SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: sidePad),
+          sliver: SliverList.separated(
+            itemCount: rows,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (BuildContext context, int row) {
+              final List<Widget> cells = [];
+              for (int col = 0; col < columns; col++) {
+                final int index = row * columns + col;
+                if (col > 0) cells.add(const SizedBox(width: 12));
+                cells.add(
+                  Expanded(
+                    child: index < churches.length
+                        ? ChurchCard(
+                            church: churches[index],
+                            onTap: () => openChurch(churches[index]),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                );
+              }
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: cells,
                 ),
-                SizedBox(width: 10),
-              ]
-            ),
-            
-            Expanded(
-              child: ListView.builder(
-                itemCount: widget.churchArray.length,
-                itemBuilder: (context, index) {
-                  final church = widget.churchArray[index];
-                  return Card(
-                    child: ListTile(
-                      title: Text(church.name),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (context) => ChurchScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

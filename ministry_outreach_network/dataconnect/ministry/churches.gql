@@ -1,5 +1,5 @@
 query GetChurches @auth(level: PUBLIC) {
-    churches {
+    churches(limit: 500) {
         id
         name
         address
@@ -8,14 +8,13 @@ query GetChurches @auth(level: PUBLIC) {
         stability
         health
         worshiptime
-        livestream
         tags
-        disctrict
+        district
     }
 }
 
 query GetChurch($id: Int!) @auth(level: PUBLIC) {
-    churches(where: { id: { eq: $id }}) {
+    churches(limit: 500, where: { id: { eq: $id }}) {
         id
         name
         address
@@ -24,14 +23,13 @@ query GetChurch($id: Int!) @auth(level: PUBLIC) {
         stability
         health
         worshiptime
-        livestream
         tags
-        disctrict
+        district
     }
 }
 
 query GetChurchesWithTags($tags: [String!]!) @auth(level: PUBLIC) {
-    churches(where: { tags: { includesAll: $tags }}) {
+    churches(limit: 500, where: { tags: { includesAll: $tags }}) {
         id
         name
         address
@@ -40,8 +38,12 @@ query GetChurchesWithTags($tags: [String!]!) @auth(level: PUBLIC) {
         stability
         health
         worshiptime
-        livestream
         tags
-        disctrict
     }
+}
+
+mutation AddAllChurches(
+    $churches: [Church_Data!]! @allow(fields: "id name address hunger literacy stability health worshiptime tags district")
+) @auth(level: PUBLIC) {
+    church_insertMany(data: $churches)
 }

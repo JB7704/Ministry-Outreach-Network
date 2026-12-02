@@ -27,9 +27,7 @@ class GetChurchesWithTagsChurches {
   final bool stability;
   final bool health;
   final String worshiptime;
-  final bool livestream;
   final List<String> tags;
-  final EnumValue<District> disctrict;
   GetChurchesWithTagsChurches.fromJson(dynamic json):
   
   id = nativeFromJson<int>(json['id']),
@@ -40,11 +38,9 @@ class GetChurchesWithTagsChurches {
   stability = nativeFromJson<bool>(json['stability']),
   health = nativeFromJson<bool>(json['health']),
   worshiptime = nativeFromJson<String>(json['worshiptime']),
-  livestream = nativeFromJson<bool>(json['livestream']),
   tags = (json['tags'] as List<dynamic>)
         .map((e) => nativeFromJson<String>(e))
-        .toList(),
-  disctrict = districtDeserializer(json['disctrict']);
+        .toList();
   @override
   bool operator ==(Object other) {
     if(identical(this, other)) {
@@ -63,13 +59,11 @@ class GetChurchesWithTagsChurches {
     stability == otherTyped.stability && 
     health == otherTyped.health && 
     worshiptime == otherTyped.worshiptime && 
-    livestream == otherTyped.livestream && 
-    tags == otherTyped.tags && 
-    disctrict == otherTyped.disctrict;
+    tags == otherTyped.tags;
     
   }
   @override
-  int get hashCode => Object.hashAll([id.hashCode, name.hashCode, address.hashCode, hunger.hashCode, literacy.hashCode, stability.hashCode, health.hashCode, worshiptime.hashCode, livestream.hashCode, tags.hashCode, disctrict.hashCode]);
+  int get hashCode => Object.hashAll([id.hashCode, name.hashCode, address.hashCode, hunger.hashCode, literacy.hashCode, stability.hashCode, health.hashCode, worshiptime.hashCode, tags.hashCode]);
   
 
   Map<String, dynamic> toJson() {
@@ -82,11 +76,7 @@ class GetChurchesWithTagsChurches {
     json['stability'] = nativeToJson<bool>(stability);
     json['health'] = nativeToJson<bool>(health);
     json['worshiptime'] = nativeToJson<String>(worshiptime);
-    json['livestream'] = nativeToJson<bool>(livestream);
     json['tags'] = tags.map((e) => nativeToJson<String>(e)).toList();
-    json['disctrict'] = 
-    districtSerializer(disctrict)
-    ;
     return json;
   }
 
@@ -99,9 +89,7 @@ class GetChurchesWithTagsChurches {
     required this.stability,
     required this.health,
     required this.worshiptime,
-    required this.livestream,
     required this.tags,
-    required this.disctrict,
   });
 }
 

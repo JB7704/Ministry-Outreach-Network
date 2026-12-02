@@ -3,54 +3,77 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
 import 'package:ministry_outreach_network/firebase_options.dart';
 import 'package:ministry_outreach_network/screens/home_screen.dart';
-import 'package:ministry_outreach_network/screens/search_screen.dart';
-import 'package:ministry_outreach_network/screens/church_screen.dart';
-import 'package:ministry_outreach_network/screens/tag_screen.dart';
-
+import 'package:ministry_outreach_network/theme/app_theme.dart';
+import 'package:ministry_outreach_network/widgets/state_views.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  var churches = await MinistryConnector.instance.getChurches().execute();
-  var churchArray = churches.data.churches;
+  runApp(const MinistryOutreachApp());
+}
 
-  runApp(
-    MaterialApp(
+class MinistryOutreachApp extends StatelessWidget {
+  const MinistryOutreachApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Ministry Outreach Network',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: const ColorScheme(
-        brightness: Brightness.light,
-        primary: Color(0xFFE4002B),       // main color
-        onPrimary: Color(0xFFFFFFFF),     // Text/icons on primary
-        secondary: Color(0xFF319966),     //  green color
-        onSecondary: Color(0xFFFFFFFF),   
-        surface: Color(0xFFFFFFFF),       //  white color
-        onSurface: Color(0xFF231F20),     //  black color (for text)
-        error: Color(0xFFE4002B),
-        onError: Color(0xFFFFFFFF),
-      ),
-        cardColor: const Color(0xFFCCCCCC),
-      ),
-      home: HomeScreen(churchArray: churchArray),
-    )
-  );
+      home: const ChurchLoader(),
+    );
+  }
+}
+
+class ChurchLoader extends StatefulWidget {
+  const ChurchLoader({super.key});
+
+  @override
+  State<ChurchLoader> createState() => _ChurchLoaderState();
+}
+
+class _ChurchLoaderState extends State<ChurchLoader> {
+  late Future<List<GetChurchesChurches>> _churches = _load();
+
+  Future<List<GetChurchesChurches>> _load() async {
+    final churches = await MinistryConnector.instance.getChurches().execute();
+    return churches.data.churches;
+  }
+
+  void _retry() => setState(() => _churches = _load());
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<GetChurchesChurches>>(
+      future: _churches,
+      builder:
+          (
+            BuildContext context,
+            AsyncSnapshot<List<GetChurchesChurches>> snapshot,
+          ) {
+            if (snapshot.hasError) {
+              return Scaffold(
+                body: MessageView(
+                  icon: Icons.cloud_off_rounded,
+                  title: "Couldn't load churches",
+                  message:
+                      'Check your connection and try again.\n${snapshot.error}',
+                  action: FilledButton.icon(
+                    onPressed: _retry,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Try again'),
+                  ),
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Scaffold(
+                body: LoadingWidget(label: 'Loading churches…'),
+              );
+            }
+            return HomeScreen(churchArray: snapshot.data!);
+          },
+    );
+  }
 }

@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
+import 'package:ministry_outreach_network/theme/app_theme.dart';
+
+enum Need {
+  hunger('Hunger', Icons.restaurant_rounded),
+  literacy('Literacy', Icons.menu_book_rounded),
+  stability('Stability', Icons.home_rounded),
+  health('Health', Icons.favorite_rounded);
+
+  const Need(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+
+  bool isServedBy(GetChurchesChurches church) => switch (this) {
+    Need.hunger => church.hunger,
+    Need.literacy => church.literacy,
+    Need.stability => church.stability,
+    Need.health => church.health,
+  };
+
+  static List<Need> servedBy(GetChurchesChurches church) {
+    List<Need> needs = [];
+
+    if (church.health) needs.add(Need.health);
+    if (church.hunger) needs.add(Need.hunger);
+    if (church.literacy) needs.add(Need.literacy);
+    if (church.stability) needs.add(Need.stability);
+
+    return needs;
+  }
+}
+
+String districtLabel(EnumValue<District> district) {
+  final String raw = district.stringValue;
+
+  return raw.replaceAllMapped(RegExp(r'(?<=[a-z])(?=[A-Z])'), (_) => ' ');
+}
+
+class MinistryChip extends StatelessWidget {
+  const MinistryChip(this.need, {super.key, this.dense = false});
+
+  final Need need;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.brandGreen,
+        borderRadius: BorderRadius.circular(1000),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(need.icon, size: 15, color: AppColors.brandGreen),
+          const SizedBox(width: 10),
+          Text(need.label, style: Theme.of(context).textTheme.labelMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class NeedChip extends StatelessWidget {
+  const NeedChip({required this.need, super.key});
+
+  final Need need;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: Border.all(color: AppColors.brandGreen),
+        borderRadius: BorderRadius.circular(1000),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(need.icon, size: 15, color: AppColors.brandGreen),
+          const SizedBox(width: 10),
+          Text(need.label, style: Theme.of(context).textTheme.labelMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class DistrictChip extends StatelessWidget {
+  const DistrictChip(this.district, {super.key});
+
+  final EnumValue<District> district;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: Border.all(color: AppColors.brandRed.withAlpha(130)),
+        borderRadius: BorderRadius.circular(1000),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.place_rounded,
+            size: 15,
+            color: AppColors.brandRed.withAlpha(130),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            districtLabel(district),
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class TagChip extends StatelessWidget {
+  const TagChip(this.tag, {super.key});
+
+  final String tag;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        '#$tag',
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: scheme.onSurfaceVariant),
+      ),
+    );
+  }
+}
