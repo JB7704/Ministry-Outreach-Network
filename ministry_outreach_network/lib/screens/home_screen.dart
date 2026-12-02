@@ -65,9 +65,11 @@ class HomeScreenWidget extends State<HomeScreen> {
     final List<GetChurchesChurches> churches = widget.churchArray;
 
     return Scaffold(
+      backgroundColor: AppColors.white,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
+            backgroundColor: AppColors.white,
             pinned: true,
             centerTitle: true,
             toolbarHeight: 80,

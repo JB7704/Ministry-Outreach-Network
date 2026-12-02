@@ -17,9 +17,11 @@ class ChurchScreen extends StatelessWidget {
         .toList();
 
     return Scaffold(
+      backgroundColor: AppColors.white,
       body: CustomScrollView(
         slivers: [
           SliverAppBar.large(
+            backgroundColor: AppColors.white,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
               tooltip: 'Back',

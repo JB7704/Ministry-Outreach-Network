@@ -22,6 +22,7 @@ class MinistryOutreachApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Ministry Outreach Network',
       home: const ChurchLoader(),
+      theme: ThemeData.light(useMaterial3: true),
     );
   }
 }
@@ -69,6 +70,7 @@ class _ChurchLoaderState extends State<ChurchLoader> {
             }
             if (!snapshot.hasData) {
               return const Scaffold(
+                backgroundColor: AppColors.white,
                 body: LoadingWidget(label: 'Loading churches…'),
               );
             }
