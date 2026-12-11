@@ -57,17 +57,14 @@ class ChurchCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 15),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    DistrictChip(church.district),
-                    for (var need in Need.servedBy(church)) ...[
-                      SizedBox(width: 5),
-                      NeedChip(need: need),
-                    ],
-                  ],
-                ),
+              Wrap(
+                spacing: 5,
+                runSpacing: 5,
+                children: [
+                  DistrictChip(church.district),
+                  for (final need in Need.servedBy(church))
+                    NeedChip(need: need),
+                ],
               ),
             ],
           ),
