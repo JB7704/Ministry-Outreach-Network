@@ -1,12 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
 import 'package:ministry_outreach_network/screens/church_screen.dart';
 import 'package:ministry_outreach_network/screens/tag_screen.dart';
 import 'package:ministry_outreach_network/theme/app_theme.dart';
-import 'package:ministry_outreach_network/widgets/church_badges.dart';
 import 'package:ministry_outreach_network/widgets/church_card.dart';
 import 'package:ministry_outreach_network/widgets/state_views.dart';
 
@@ -20,10 +17,12 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenWidget extends State<HomeScreen> {
   final SearchController controller = SearchController();
+  final ScrollController scroller = ScrollController();
 
   @override
   void dispose() {
     controller.dispose();
+    scroller.dispose();
     super.dispose();
   }
 
@@ -64,6 +63,7 @@ class HomeScreenWidget extends State<HomeScreen> {
       body: CustomScrollView(
         scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
         physics: const ClampingScrollPhysics(),
+        controller: scroller,
         slivers: [
           SliverAppBar(
             backgroundColor: AppColors.white,
@@ -79,8 +79,8 @@ class HomeScreenWidget extends State<HomeScreen> {
             actions: [
               IconButton(
                 tooltip: 'Filter by Criteria',
-                icon: const Icon(Icons.tune_rounded),
-                onPressed: openFilters,
+                icon: const Icon(Icons.arrow_upward),
+                onPressed: _goToTop,
               ),
               const SizedBox(width: 10),
             ],
@@ -100,6 +100,14 @@ class HomeScreenWidget extends State<HomeScreen> {
           SliverToBoxAdapter(child: SizedBox(height: 30)),
         ],
       ),
+    );
+  }
+
+  void _goToTop() {
+    scroller.animateTo(
+      0,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
     );
   }
 
