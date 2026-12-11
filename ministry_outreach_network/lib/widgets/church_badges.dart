@@ -7,6 +7,7 @@ enum Need {
   literacy('Literacy', Icons.menu_book_rounded),
   stability('Stability', Icons.home_rounded),
   health('Health', Icons.favorite_rounded);
+  //district('District', Icons.restaurant_rounded);
 
   const Need(this.label, this.icon);
 

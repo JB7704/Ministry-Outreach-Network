@@ -20,6 +20,7 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenWidget extends State<HomeScreen> {
   final SearchController controller = SearchController();
+  Set<String> districtFilters ={};
 
   @override
   void dispose() {
@@ -34,8 +35,8 @@ class HomeScreenWidget extends State<HomeScreen> {
     );
   }
 
-  void openFilters() {
-    showDialog(
+  void openFilters() async{
+    final result = await showDialog<Map<String, dynamic>>(
       context: context,
       useSafeArea: true,
       builder: (context) {
@@ -51,6 +52,11 @@ class HomeScreenWidget extends State<HomeScreen> {
         );
       },
     );
+    if (result != null && mounted){
+      setState(() {
+        districtFilters = Set<String>.from(result['districts']);
+      });
+    }
   }
 
   bool matches(GetChurchesChurches c, String q) {
@@ -62,7 +68,9 @@ class HomeScreenWidget extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<GetChurchesChurches> churches = widget.churchArray;
+    final List<GetChurchesChurches> churches = widget.churchArray.where((church){
+      return districtFilters.isEmpty || districtFilters.contains(church.district.stringValue);
+    }).toList();
 
     return Scaffold(
       backgroundColor: AppColors.white,
@@ -171,11 +179,11 @@ class HomeScreenWidget extends State<HomeScreen> {
       viewHintText: 'Search churches, towns or tags',
       suggestionsBuilder: (BuildContext context, SearchController controller) {
         final String q = controller.text;
-        final List<GetChurchesChurches> results = q.isEmpty
-            ? widget.churchArray
-            : widget.churchArray
-                  .where((GetChurchesChurches c) => matches(c, q))
-                  .toList();
+        final List<GetChurchesChurches> results = widget.churchArray.where((church){
+          final bool matchesDistrict = districtFilters.isEmpty || districtFilters.contains(church.district.stringValue);
+          return matchesDistrict && matches(church, q);
+        }).toList();
+      
         if (results.isEmpty) {
           return [
             Padding(
