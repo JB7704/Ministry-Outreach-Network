@@ -67,6 +67,8 @@ class HomeScreenWidget extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: CustomScrollView(
+        scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
+        physics: const ClampingScrollPhysics(),
         slivers: [
           SliverAppBar(
             backgroundColor: AppColors.white,
@@ -210,44 +212,11 @@ class HomeScreenWidget extends State<HomeScreen> {
   }
 
   Widget buildChurchList(List<GetChurchesChurches> churches) {
-    return SliverLayoutBuilder(
-      builder: (BuildContext context, SliverConstraints constraints) {
-        final double width = constraints.crossAxisExtent;
-        final int columns = width >= 1000 ? 3 : (width >= 640 ? 2 : 1);
-        final int rows = (churches.length / columns).ceil();
-        final double sidePad = (constraints.crossAxisExtent - width) / 2 + 16;
-
-        return SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: sidePad),
-          sliver: SliverList.separated(
-            itemCount: rows,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (BuildContext context, int row) {
-              final List<Widget> cells = [];
-              for (int col = 0; col < columns; col++) {
-                final int index = row * columns + col;
-                if (col > 0) cells.add(const SizedBox(width: 12));
-                cells.add(
-                  Expanded(
-                    child: index < churches.length
-                        ? ChurchCard(
-                            church: churches[index],
-                            onTap: () => openChurch(churches[index]),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                );
-              }
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: cells,
-                ),
-              );
-            },
-          ),
-        );
-      },
+    return SliverList(
+      delegate: SliverChildListDelegate([
+        for (final church in churches)
+          ChurchCard(church: church, onTap: () => openChurch(church)),
+      ]),
     );
   }
 }
