@@ -39,15 +39,10 @@ class HomeScreenWidget extends State<HomeScreen> {
       context: context,
       useSafeArea: true,
       builder: (context) {
-        final Size screenSize = MediaQuery.sizeOf(context);
         return Dialog(
           clipBehavior: Clip.antiAlias,
           insetPadding: const EdgeInsets.all(15),
-          child: SizedBox(
-            width: math.min(screenSize.width, 500),
-            height: math.min(screenSize.height, 600),
-            child: const TagScreen(),
-          ),
+          child: SizedBox(child: const TagScreen()),
         );
       },
     );
