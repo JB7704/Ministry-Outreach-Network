@@ -17,11 +17,8 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenWidget extends State<HomeScreen> {
   final SearchController controller = SearchController();
-<<<<<<< HEAD
-  Set<String> districtFilters ={};
-=======
+  Set<String> districtFilters = {};
   final ScrollController scroller = ScrollController();
->>>>>>> origin/main
 
   @override
   void dispose() {
@@ -37,7 +34,7 @@ class HomeScreenWidget extends State<HomeScreen> {
     );
   }
 
-  void openFilters() async{
+  void openFilters() async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       useSafeArea: true,
@@ -49,7 +46,7 @@ class HomeScreenWidget extends State<HomeScreen> {
         );
       },
     );
-    if (result != null && mounted){
+    if (result != null && mounted) {
       setState(() {
         districtFilters = Set<String>.from(result['districts']);
       });
@@ -65,8 +62,11 @@ class HomeScreenWidget extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<GetChurchesChurches> churches = widget.churchArray.where((church){
-      return districtFilters.isEmpty || districtFilters.contains(church.district.stringValue);
+    final List<GetChurchesChurches> churches = widget.churchArray.where((
+      church,
+    ) {
+      return districtFilters.isEmpty ||
+          districtFilters.contains(church.district.stringValue);
     }).toList();
 
     return Scaffold(
@@ -187,11 +187,15 @@ class HomeScreenWidget extends State<HomeScreen> {
       viewHintText: 'Search churches, towns or tags',
       suggestionsBuilder: (BuildContext context, SearchController controller) {
         final String q = controller.text;
-        final List<GetChurchesChurches> results = widget.churchArray.where((church){
-          final bool matchesDistrict = districtFilters.isEmpty || districtFilters.contains(church.district.stringValue);
+        final List<GetChurchesChurches> results = widget.churchArray.where((
+          church,
+        ) {
+          final bool matchesDistrict =
+              districtFilters.isEmpty ||
+              districtFilters.contains(church.district.stringValue);
           return matchesDistrict && matches(church, q);
         }).toList();
-      
+
         if (results.isEmpty) {
           return [
             Padding(
