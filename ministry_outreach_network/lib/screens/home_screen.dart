@@ -96,7 +96,14 @@ class HomeScreenWidget extends State<HomeScreen> {
               const SizedBox(width: 10),
             ],
           ),
-          constrained(buildHeader(context, churches)),
+          SliverToBoxAdapter(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(),
+                child: buildHeader(context, churches),
+              ),
+            ),
+          ),
           if (churches.isEmpty)
             const SliverFillRemaining(
               hasScrollBody: false,
@@ -119,17 +126,6 @@ class HomeScreenWidget extends State<HomeScreen> {
       0,
       duration: const Duration(milliseconds: 500),
       curve: Curves.easeInOut,
-    );
-  }
-
-  Widget constrained(Widget child) {
-    return SliverToBoxAdapter(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(),
-          child: child,
-        ),
-      ),
     );
   }
 
@@ -185,6 +181,9 @@ class HomeScreenWidget extends State<HomeScreen> {
       barLeading: const Icon(Icons.search_rounded),
       constraints: const BoxConstraints(minHeight: 56),
       viewHintText: 'Search churches, towns or tags',
+      onClose: () {
+        controller.clear();
+      },
       suggestionsBuilder: (BuildContext context, SearchController controller) {
         final String q = controller.text;
         final List<GetChurchesChurches> results = widget.churchArray.where((
