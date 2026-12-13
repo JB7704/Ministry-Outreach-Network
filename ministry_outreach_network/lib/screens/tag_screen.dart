@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ministry_outreach_network/theme/app_theme.dart';
 import 'package:ministry_outreach_network/widgets/church_badges.dart';
+import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
 
 class TagScreen extends StatelessWidget {
   const TagScreen({super.key});
@@ -33,7 +34,9 @@ class FilterChipExample extends StatefulWidget {
 
 class FilterChipExampleState extends State<FilterChipExample> {
   Set<Need> filters = {};
+  Set<String> districtFilters ={};
   double _currentValue = 0.0;
+  
 
   @override
   Widget build(BuildContext context) {
@@ -107,11 +110,37 @@ class FilterChipExampleState extends State<FilterChipExample> {
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Divider(),
               ),
+              Text('Choose a Distrct', style: textTheme.titleMedium),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: District.values.map((District district) {
+                  return FilterChip(
+                    label: Text(district.name),
+                    selected: districtFilters.contains(district.name),
+                    onSelected: (bool selected) {
+                      setState(() {
+                        if (selected) {
+                          districtFilters.add(district.name);
+                        } else {
+                          districtFilters.remove(district.name);
+                        }
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Divider(),
+              ),
               Row(
                 children: [
                   Expanded(
                     child: Text('Distance', style: textTheme.titleMedium),
                   ),
+
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -153,6 +182,7 @@ class FilterChipExampleState extends State<FilterChipExample> {
                     Text('0 mi', style: textTheme.bodySmall),
                     Text('315 mi', style: textTheme.bodySmall),
                   ],
+
                 ),
               ),
             ],
