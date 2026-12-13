@@ -1,12 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
 import 'package:ministry_outreach_network/screens/church_screen.dart';
 import 'package:ministry_outreach_network/screens/tag_screen.dart';
 import 'package:ministry_outreach_network/theme/app_theme.dart';
-import 'package:ministry_outreach_network/widgets/church_badges.dart';
 import 'package:ministry_outreach_network/widgets/church_card.dart';
 import 'package:ministry_outreach_network/widgets/state_views.dart';
 
@@ -20,11 +17,16 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenWidget extends State<HomeScreen> {
   final SearchController controller = SearchController();
+<<<<<<< HEAD
   Set<String> districtFilters ={};
+=======
+  final ScrollController scroller = ScrollController();
+>>>>>>> origin/main
 
   @override
   void dispose() {
     controller.dispose();
+    scroller.dispose();
     super.dispose();
   }
 
@@ -40,15 +42,10 @@ class HomeScreenWidget extends State<HomeScreen> {
       context: context,
       useSafeArea: true,
       builder: (context) {
-        final Size screenSize = MediaQuery.sizeOf(context);
         return Dialog(
           clipBehavior: Clip.antiAlias,
           insetPadding: const EdgeInsets.all(15),
-          child: SizedBox(
-            width: math.min(screenSize.width, 500),
-            height: math.min(screenSize.height, 600),
-            child: const TagScreen(),
-          ),
+          child: SizedBox(child: const TagScreen()),
         );
       },
     );
@@ -75,6 +72,9 @@ class HomeScreenWidget extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: CustomScrollView(
+        scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
+        physics: const ClampingScrollPhysics(),
+        controller: scroller,
         slivers: [
           SliverAppBar(
             backgroundColor: AppColors.white,
@@ -90,8 +90,8 @@ class HomeScreenWidget extends State<HomeScreen> {
             actions: [
               IconButton(
                 tooltip: 'Filter by Criteria',
-                icon: const Icon(Icons.tune_rounded),
-                onPressed: openFilters,
+                icon: const Icon(Icons.arrow_upward),
+                onPressed: _goToTop,
               ),
               const SizedBox(width: 10),
             ],
@@ -111,6 +111,14 @@ class HomeScreenWidget extends State<HomeScreen> {
           SliverToBoxAdapter(child: SizedBox(height: 30)),
         ],
       ),
+    );
+  }
+
+  void _goToTop() {
+    scroller.animateTo(
+      0,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeInOut,
     );
   }
 
@@ -218,44 +226,11 @@ class HomeScreenWidget extends State<HomeScreen> {
   }
 
   Widget buildChurchList(List<GetChurchesChurches> churches) {
-    return SliverLayoutBuilder(
-      builder: (BuildContext context, SliverConstraints constraints) {
-        final double width = constraints.crossAxisExtent;
-        final int columns = width >= 1000 ? 3 : (width >= 640 ? 2 : 1);
-        final int rows = (churches.length / columns).ceil();
-        final double sidePad = (constraints.crossAxisExtent - width) / 2 + 16;
-
-        return SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: sidePad),
-          sliver: SliverList.separated(
-            itemCount: rows,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (BuildContext context, int row) {
-              final List<Widget> cells = [];
-              for (int col = 0; col < columns; col++) {
-                final int index = row * columns + col;
-                if (col > 0) cells.add(const SizedBox(width: 12));
-                cells.add(
-                  Expanded(
-                    child: index < churches.length
-                        ? ChurchCard(
-                            church: churches[index],
-                            onTap: () => openChurch(churches[index]),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                );
-              }
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: cells,
-                ),
-              );
-            },
-          ),
-        );
-      },
+    return SliverList(
+      delegate: SliverChildListDelegate([
+        for (final church in churches)
+          ChurchCard(church: church, onTap: () => openChurch(church)),
+      ]),
     );
   }
 }
