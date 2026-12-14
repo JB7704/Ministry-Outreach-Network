@@ -16,6 +16,27 @@ class ChurchScreen extends StatelessWidget {
         .where((String t) => t.isNotEmpty)
         .toList();
 
+    /*
+      To fix, or not to fix, that is the question.
+      Whether to suffer the encapsulation of this function or the abstraction of layers
+      For we travel through code line by line, yet read method by method.
+      Should thou not write code methodically?
+
+      As we truly understand the code, is that not an abstraction of our own mind?
+      All understanding vanishes in the depth of our functional mind,
+      Each line of code sparking a method call to another call site.
+      For what if we were to inline our thoughts?
+
+      The codebase, flowing like a river through our hands,
+      Trickling down to each forgotten file.
+      For each file not it's own Lake?
+      Is every function not it's own Rock?
+
+      Spaghetti carves in and around oneself, circling back and creating unity.
+      Can one eat the line, or is the line to oneself?
+      For these days, we shall not know,
+      Each line of code, not one's own.
+    */
     return Scaffold(
       backgroundColor: AppColors.white,
       body: CustomScrollView(
