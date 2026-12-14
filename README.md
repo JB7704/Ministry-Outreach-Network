@@ -40,6 +40,21 @@ Our clients, the Arkansas Conference of the United Methodist Church, are the gov
 When designing the app, we knew we would need several pages. These were a home page and a church profile page. However, we also needed users to be able to search for specific ministries, churches, or areas they were looking for. This was done by utilizing a dialog for users to select tags, districts, or distances wanted and a search bar to allow users to search for a specific church. The homescreen displays relevant churches after each tag update. This allows users to find all churches that fit. The Churches profile also displays the tags, subtags, address, and name associated with that church.
 
 _________________________________________________________________________
+![](ministry_outreach_network/75AADF7A-CABA-437F-8DF8-D366A4396B95.png)
+# Home Screen
 
 ![](ministry_outreach_network/0BAF32B3-5E84-43D9-9B72-97EFEF80DB5C.png)
+# Dialog Screen (Unselected Tags)
+![](ministry_outreach_network/4B4E52C3-5E14-46AC-A9BE-A9B9A2F3D5D3.png)
+# Dialog Screen (Selected Tags)
+![](ministry_outreach_network/40D99E72-7445-44ED-AA79-4A962A0CC2F4.png)
+# Search Screen (Searching)
+![](ministry_outreach_network/727E07C1-3CF2-40EB-B6FB-AAF2A2AE3000.png)
+# Search Screen (No Search)
+![](ministry_outreach_network/0BAF32B3-5E84-43D9-9B72-97EFEF80DB5C.png)
+# Church Profile Page
+![](ministry_outreach_network/6750E16C-2D9B-4529-A5DB-93E86A713637.png)
+# Church Profile Page (Cont.)
+
+# Social Media Post
 
