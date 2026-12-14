@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
-import 'package:ministry_outreach_network/screens/church_screen.dart';
 import 'package:ministry_outreach_network/widgets/church_badges.dart';
 
 class ChurchCard extends StatelessWidget {

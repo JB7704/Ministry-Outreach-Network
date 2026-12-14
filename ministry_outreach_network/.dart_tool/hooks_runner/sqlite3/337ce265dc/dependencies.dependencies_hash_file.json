@@ -1,1 +1,5 @@
+<<<<<<< Updated upstream
 {"file_system":[],"environment":[{"key":"TMPDIR","hash":-4564030589097123130},{"key":"PATH","hash":-541952840559352533},{"key":"HOME","hash":2026544721871048763}]}
+=======
+{"file_system":[],"environment":[{"key":"TMPDIR","hash":-4564030589097123130},{"key":"PATH","hash":379407635250786132},{"key":"HOME","hash":2026544721871048763}]}
+>>>>>>> Stashed changes

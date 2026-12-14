@@ -27,9 +27,6 @@ class HomeScreenWidget extends State<HomeScreen> {
     super.dispose();
   }
 
-  /*
-    ve una iglesia en una pantalla
-  */
   void openChurch(GetChurchesChurches church) {
     Navigator.push(
       context,
@@ -126,9 +123,6 @@ class HomeScreenWidget extends State<HomeScreen> {
     );
   }
 
-  /*
-    una forma de hacer clic para ir al principio
-  */
   void _goToTop() {
     scroller.animateTo(
       0,
@@ -137,9 +131,6 @@ class HomeScreenWidget extends State<HomeScreen> {
     );
   }
 
-  /*
-    construye el encabezado de la pantalla principal
-  */
   Widget buildHeader(BuildContext context, List<GetChurchesChurches> churches) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
@@ -185,9 +176,6 @@ class HomeScreenWidget extends State<HomeScreen> {
     );
   }
 
-  /*
-    construye la barra de búsqueda para la pantalla principal
-  */
   Widget buildSearch() {
     return SearchAnchor.bar(
       searchController: controller,
@@ -242,9 +230,6 @@ class HomeScreenWidget extends State<HomeScreen> {
     );
   }
 
-  /*
-    la lista de iglesias como widgets
-  */
   Widget buildChurchList(List<GetChurchesChurches> churches) {
     return SliverList(
       delegate: SliverChildListDelegate([

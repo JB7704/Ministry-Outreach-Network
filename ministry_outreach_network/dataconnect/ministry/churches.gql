@@ -41,9 +41,3 @@ query GetChurchesWithTags($tags: [String!]!) @auth(level: PUBLIC) {
         tags
     }
 }
-
-mutation AddAllChurches(
-    $churches: [Church_Data!]! @allow(fields: "id name address hunger literacy stability health worshiptime tags district")
-) @auth(level: PUBLIC) {
-    church_insertMany(data: $churches)
-}
