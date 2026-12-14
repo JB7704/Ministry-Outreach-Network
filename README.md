@@ -55,6 +55,6 @@ _________________________________________________________________________
 # Church Profile Page
 ![](ministry_outreach_network/6750E16C-2D9B-4529-A5DB-93E86A713637.png)
 # Church Profile Page (Cont.)
-
+![](ministry_outreach_network/00C9664D-DC42-48B9-A01B-FD1DBE9D096E.png)
 # Social Media Post
 
