@@ -4,7 +4,13 @@ import 'package:ministry_outreach_network/widgets/church_badges.dart';
 import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
 
 class TagScreen extends StatelessWidget {
-  const TagScreen({super.key});
+  final Set<Need> initialFilters;
+  final double initialDistance;
+  const TagScreen({
+    super.key,
+    this.initialFilters = const {},
+    this.initialDistance = 0.0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,23 +26,38 @@ class TagScreen extends StatelessWidget {
         ),
         title: const Text('Filter by Criteria'),
       ),
-      body: const FilterChipExample(),
+      body: FilterChipExample(
+        initialFilters: initialFilters,
+        initialDistance: initialDistance,
+      ),
     );
   }
 }
 
 class FilterChipExample extends StatefulWidget {
-  const FilterChipExample({super.key});
+  final Set<Need> initialFilters;
+  final double initialDistance;
+  const FilterChipExample({
+    super.key,
+    required this.initialFilters,
+    required this.initialDistance,
+  });
 
   @override
   State<FilterChipExample> createState() => FilterChipExampleState();
 }
 
 class FilterChipExampleState extends State<FilterChipExample> {
-  Set<Need> filters = {};
+  late Set<Need> filters;
   Set<String> districtFilters ={};
-  double _currentValue = 0.0;
+  late double _currentValue;
   
+  @override
+  void initState() {
+    super.initState();
+    filters = {...widget.initialFilters};
+    _currentValue = widget.initialDistance;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +228,10 @@ class FilterChipExampleState extends State<FilterChipExample> {
               const SizedBox(width: 15),
               Expanded(
                 child: FilledButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(
+                    context,
+                    (filters: filters, distance: _currentValue, districts: districtFilters),
+                  ),
                   child: const Text('Done'),
                 ),
               ),

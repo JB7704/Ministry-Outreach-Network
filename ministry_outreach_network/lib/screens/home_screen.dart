@@ -5,6 +5,7 @@ import 'package:ministry_outreach_network/screens/church_screen.dart';
 import 'package:ministry_outreach_network/screens/tag_screen.dart';
 import 'package:ministry_outreach_network/theme/app_theme.dart';
 import 'package:ministry_outreach_network/widgets/church_card.dart';
+import 'package:ministry_outreach_network/widgets/church_badges.dart';
 import 'package:ministry_outreach_network/widgets/state_views.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -17,6 +18,9 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenWidget extends State<HomeScreen> {
   final SearchController controller = SearchController();
+  Set<Need> selectedNeeds = {};
+  double maxDistance = 0.0;
+  List<String> get criteria => selectedNeeds.map((n) => n.label).toList();
   Set<String> districtFilters = {};
   final ScrollController scroller = ScrollController();
 
@@ -34,23 +38,29 @@ class HomeScreenWidget extends State<HomeScreen> {
     );
   }
 
-  void openFilters() async {
-    final result = await showDialog<Map<String, dynamic>>(
+  Future<void> openFilters() async {
+    final result = await showDialog<({Set<Need> filters, double distance, Set<String> districts})>(
       context: context,
       useSafeArea: true,
-      builder: (context) {
-        return Dialog(
+      builder: (context) => Dialog(
           clipBehavior: Clip.antiAlias,
           insetPadding: const EdgeInsets.all(15),
-          child: SizedBox(child: const TagScreen()),
-        );
-      },
-    );
-    if (result != null && mounted) {
-      setState(() {
-        districtFilters = Set<String>.from(result['districts']);
-      });
-    }
+          child: SizedBox(
+            child: TagScreen(
+              initialFilters: selectedNeeds,
+              initialDistance: maxDistance,
+            ),
+          ),
+        ),
+      );
+
+      if (result != null && mounted) {
+        setState(() {
+          districtFilters = Set<String>.from(result.districts);
+          selectedNeeds = result.filters;
+          maxDistance = result.distance;
+        });
+      }
   }
 
   bool matches(GetChurchesChurches c, String q) {
@@ -60,14 +70,24 @@ class HomeScreenWidget extends State<HomeScreen> {
         c.tags.any((String t) => t.toLowerCase().contains(query));
   }
 
+  bool tagsValid(GetChurchesChurches c, List<String> criteria) {
+    for (String item in criteria) {
+      print(c.tags);
+      for (String tag in c.tags) {
+        if (tag.contains(item)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final List<GetChurchesChurches> churches = widget.churchArray.where((
-      church,
-    ) {
-      return districtFilters.isEmpty ||
-          districtFilters.contains(church.district.stringValue);
-    }).toList();
+    final List<GetChurchesChurches> churches = widget.churchArray
+      .where((c) => criteria.isEmpty || tagsValid(c, criteria))
+      .where((c) => districtFilters.isEmpty || districtFilters.contains(c.district.stringValue))
+      .toList();
 
     return Scaffold(
       backgroundColor: AppColors.white,

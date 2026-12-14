@@ -3,7 +3,7 @@ import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
 import 'package:ministry_outreach_network/theme/app_theme.dart';
 
 enum Need {
-  hunger('Hunger', Icons.restaurant_rounded),
+  hunger('Food', Icons.restaurant_rounded),
   literacy('Literacy', Icons.menu_book_rounded),
   stability('Stability', Icons.home_rounded),
   health('Health', Icons.favorite_rounded);
