@@ -41,5 +41,5 @@ When designing the app, we knew we would need several pages. These were a home p
 
 _________________________________________________________________________
 
-![0BAF32B3-5E84-43D9-9B72-97EFEF80DB5C.png]
+![](0BAF32B3-5E84-43D9-9B72-97EFEF80DB5C.png)
 
