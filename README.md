@@ -28,3 +28,15 @@ Respect other members of the project, communicate when an issue or question aris
 
 ## Signatures for Team Contract
 Bryson DeLozier, Jordan Buchanan, Luke Speer
+
+------------------------------------------------------------------------
+
+## About Our App
+
+Our app was created to help churches connect and inform members of ministries offered. This app uses data provided by the Arkansas Conference of the United Methodist Church, which provides the address, hunger ministries, literature ministry, stability and health ministries, name, and times and services offered. Each church is then assigned its realitive data and is held in firebase. Firebase is the cloud storage we decided to use due to the experience and use throughout the course of our year. Firebase was also selected because of its simplicity and easy of use. 
+
+Our clients, the Arkansas Conference of the United Methodist Church, are the governing body over the United Methodist Churches in Arkansas. They asked us to create and app for them that makes it easier for members to get in touch and know what is offered by churches. They also wanted so that if a member travels and wants to attend a service or ministry, they can check the app and see what churches are there are and what times or ministries are offered. 
+
+When designing the app, we knew we would need several pages. These were a home page and a church profile page. However, we also needed users to be able to search for specific ministries, churches, or areas they were looking for. This was done by utilizing a dialog for users to select tags, districts, or distances wanted and a search bar to allow users to search for a specific church. The homescreen displays relevant churches after each tag update. This allows users to find all churches that fit. The Churches profile also displays the tags, subtags, address, and name associated with that church.
+
+_________________________________________________________________________
