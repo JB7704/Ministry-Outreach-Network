@@ -113,7 +113,7 @@ class FilterChipExampleState extends State<FilterChipExample> {
                               }
                             });
                           }, 
-                          child: Text(tag),
+                          child: Text(tag.replaceAllMapped(RegExp(r'([A-Z])'), (match) => ' ${match.group(1)}'))
                         ),
                     ],
                     child: FilterChip(
