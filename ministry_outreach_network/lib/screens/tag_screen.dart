@@ -6,9 +6,11 @@ import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
 class TagScreen extends StatelessWidget {
   final Set<Need> initialFilters;
   final double initialDistance;
+  final Map<Need, Set<String>> initialSubtags;
   const TagScreen({
     super.key,
     this.initialFilters = const {},
+    this.initialSubtags = const {},
     this.initialDistance = 0.0,
   });
 
@@ -29,6 +31,7 @@ class TagScreen extends StatelessWidget {
       body: FilterChipExample(
         initialFilters: initialFilters,
         initialDistance: initialDistance,
+        initialSubtags: initialSubtags,
       ),
     );
   }
@@ -37,10 +40,12 @@ class TagScreen extends StatelessWidget {
 class FilterChipExample extends StatefulWidget {
   final Set<Need> initialFilters;
   final double initialDistance;
+  final Map<Need, Set<String>> initialSubtags;
   const FilterChipExample({
     super.key,
     required this.initialFilters,
     required this.initialDistance,
+    required this.initialSubtags,
   });
 
   @override
@@ -49,14 +54,17 @@ class FilterChipExample extends StatefulWidget {
 
 class FilterChipExampleState extends State<FilterChipExample> {
   late Set<Need> filters;
-  Set<String> districtFilters ={};
+  Set<String> districtFilters = {};
   late double _currentValue;
+  late Map<Need, Set<String>> subtagFilters;
+  final Map<Need, MenuController> _menuControllers = {};
   
   @override
   void initState() {
     super.initState();
     filters = {...widget.initialFilters};
     _currentValue = widget.initialDistance;
+    subtagFilters = {for (final e in widget.initialSubtags.entries) e.key: {...e.value}};
   }
 
   @override
@@ -85,33 +93,58 @@ class FilterChipExampleState extends State<FilterChipExample> {
                 runSpacing: 10,
                 children: Need.values.map((Need need) {
                   final bool selected = filters.contains(need);
-                  return FilterChip(
-                    avatar: selected
-                        ? null
-                        : Icon(
-                            need.icon,
-                            color: AppColors.brandGreen,
-                            size: 20,
-                          ),
-                    label: Text(need.label),
-                    selected: selected,
-                    selectedColor: AppColors.brandGreen.withValues(alpha: 0.2),
-                    checkmarkColor: AppColors.brandGreen,
-                    side: BorderSide(
-                      color: selected
-                          ? AppColors.brandGreen
-                          : scheme.outlineVariant,
-                    ),
-                    onSelected: (bool selected) {
-                      setState(() {
-                        if (selected) {
-                          filters.add(need);
+                  final int subCount = subtagFilters[need]?.length ?? 0;
+                  final MenuController controller = _menuControllers.putIfAbsent(need, MenuController.new);
+
+                  return MenuAnchor(
+                    controller: controller,
+                    menuChildren: [
+                      for (final String tag in need.subtags)
+                        CheckboxMenuButton(
+                          closeOnActivate: false,
+                          value: subtagFilters[need]?.contains(tag) ?? false, 
+                          onChanged: (bool? checked) {
+                            setState(() {
+                              final set = subtagFilters.putIfAbsent(need, () => {});
+                              if (checked == true) {
+                                set.add(tag);
+                              } else {
+                                set.remove(tag);
+                              }
+                            });
+                          }, 
+                          child: Text(tag),
+                        ),
+                    ],
+                    child: FilterChip(
+                      avatar: selected
+                          ? null
+                          : Icon(need.icon, color: AppColors.brandGreen, size: 20),
+                      label: Text(subCount > 0 ? '${need.label} ($subCount)' : need.label),
+                      selected: selected,
+                      selectedColor: AppColors.brandGreen.withValues(alpha: 0.2),
+                      checkmarkColor: AppColors.brandGreen,
+                      side: BorderSide(
+                        color: selected ? AppColors.brandGreen : scheme.outlineVariant,
+                      ),
+                      onSelected: (bool isSelected) {
+                        setState(() {
+                          if (isSelected) {
+                            filters.add(need);
+                          } else {
+                            filters.remove(need);
+                            subtagFilters.remove(need); // drop subtags with their parent
+                          }
+                        });
+                        if (isSelected) {
+                          controller.open();
                         } else {
-                          filters.remove(need);
+                          controller.close();
                         }
-                      });
-                    },
+                      },
+                    ),
                   );
+
                 }).toList(),
               ),
               const SizedBox(height: 15),
@@ -219,6 +252,8 @@ class FilterChipExampleState extends State<FilterChipExample> {
                   onPressed: () {
                     setState(() {
                       filters.clear();
+                      subtagFilters.clear();
+                      districtFilters.clear();
                       _currentValue = 0.0;
                     });
                   },
@@ -230,7 +265,12 @@ class FilterChipExampleState extends State<FilterChipExample> {
                 child: FilledButton(
                   onPressed: () => Navigator.pop(
                     context,
-                    (filters: filters, distance: _currentValue, districts: districtFilters),
+                    (
+                      filters: filters,
+                      subtags: subtagFilters, 
+                      distance: _currentValue, 
+                      districts: districtFilters
+                    ),
                   ),
                   child: const Text('Done'),
                 ),

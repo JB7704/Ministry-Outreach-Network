@@ -3,16 +3,17 @@ import 'package:ministry_outreach_network/dataconnect_generated/generated.dart';
 import 'package:ministry_outreach_network/theme/app_theme.dart';
 
 enum Need {
-  hunger('Food', Icons.restaurant_rounded),
-  literacy('Literacy', Icons.menu_book_rounded),
-  stability('Stability', Icons.home_rounded),
-  health('Health', Icons.favorite_rounded);
+  hunger('Food', Icons.restaurant_rounded, ['FoodPantry', 'Distribution', 'Commodities', 'ServedMeals', 'Classes', 'BankVolunteers', 'Garden', 'Gleaning', 'Witness', 'BlessingBox', 'Collection', 'SnackDistribution', 'OtherServedMeals', 'SNAP']),
+  literacy('Literacy', Icons.menu_book_rounded, ['OnsiteTutoring', 'OffsiteTutoring', 'ReadingTutoring', 'ReadingTime', 'ImaginationLibrary', 'LittleFree', 'SummerProgram', 'BookClub', 'BookCollectionDistribution', 'EducationPartner', 'Other']),
+  stability('Stability', Icons.home_rounded, ['HealthyEating', 'SubstanceAbuse', 'Counseling', 'SkillDevelopment', 'Fostering', 'FamilySupport', 'PhysicalHealth', 'Exercise', 'AlcoholRecovery', 'Referrals', 'Development', 'Other']),
+  health('Health', Icons.favorite_rounded, []);
   //district('District', Icons.restaurant_rounded);
 
-  const Need(this.label, this.icon);
+  const Need(this.label, this.icon, this.subtags);
 
   final String label;
   final IconData icon;
+  final List<String> subtags;
 
   bool isServedBy(GetChurchesChurches church) => switch (this) {
     Need.hunger => church.hunger,

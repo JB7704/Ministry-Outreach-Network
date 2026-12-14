@@ -23,6 +23,7 @@ class HomeScreenWidget extends State<HomeScreen> {
   List<String> get criteria => selectedNeeds.map((n) => n.label).toList();
   Set<String> districtFilters = {};
   final ScrollController scroller = ScrollController();
+  Map<Need, Set<String>> subtagFilters = {};
 
   @override
   void dispose() {
@@ -39,7 +40,7 @@ class HomeScreenWidget extends State<HomeScreen> {
   }
 
   Future<void> openFilters() async {
-    final result = await showDialog<({Set<Need> filters, double distance, Set<String> districts})>(
+    final result = await showDialog<({Set<Need> filters, double distance, Set<String> districts, Map<Need, Set<String>> subtags})>(
       context: context,
       useSafeArea: true,
       builder: (context) => Dialog(
@@ -49,6 +50,7 @@ class HomeScreenWidget extends State<HomeScreen> {
             child: TagScreen(
               initialFilters: selectedNeeds,
               initialDistance: maxDistance,
+              initialSubtags: subtagFilters,
             ),
           ),
         ),
@@ -59,6 +61,7 @@ class HomeScreenWidget extends State<HomeScreen> {
           districtFilters = Set<String>.from(result.districts);
           selectedNeeds = result.filters;
           maxDistance = result.distance;
+          subtagFilters = result.subtags;
         });
       }
   }
@@ -70,14 +73,11 @@ class HomeScreenWidget extends State<HomeScreen> {
         c.tags.any((String t) => t.toLowerCase().contains(query));
   }
 
-  bool tagsValid(GetChurchesChurches c, List<String> criteria) {
-    for (String item in criteria) {
-      print(c.tags);
-      for (String tag in c.tags) {
-        if (tag.contains(item)) {
-          return true;
-        }
-      }
+  bool tagsValid(GetChurchesChurches c, Set<Need> needs) {
+    for (final need in needs) {
+      final subs = subtagFilters[need];
+      final wanted = (subs == null || subs.isEmpty) ? {need.label} : subs;
+      if (c.tags.any((t) => wanted.any(t.contains))) return true;
     }
     return false;
   }
@@ -85,7 +85,7 @@ class HomeScreenWidget extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final List<GetChurchesChurches> churches = widget.churchArray
-      .where((c) => criteria.isEmpty || tagsValid(c, criteria))
+      .where((c) => criteria.isEmpty || tagsValid(c, selectedNeeds))
       .where((c) => districtFilters.isEmpty || districtFilters.contains(c.district.stringValue))
       .toList();
 
