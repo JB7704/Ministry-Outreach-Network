@@ -263,6 +263,7 @@ class FilterChipExampleState extends State<FilterChipExample> {
               const SizedBox(width: 15),
               Expanded(
                 child: FilledButton(
+                  key: const ValueKey('done_button'),
                   onPressed: () => Navigator.pop(
                     context,
                     (

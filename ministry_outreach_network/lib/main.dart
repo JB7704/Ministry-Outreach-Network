@@ -6,6 +6,7 @@ import 'package:ministry_outreach_network/screens/home_screen.dart';
 import 'package:ministry_outreach_network/theme/app_theme.dart';
 import 'package:ministry_outreach_network/widgets/state_views.dart';
 
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
